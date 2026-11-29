@@ -679,6 +679,37 @@ for (const file of ['copy_manga.js', 'copy_manga_multi_accounts.js']) {
     });
 }
 
+test('Baozi explore accepts old and new heading tags and skips untitled sections', async () => {
+    const headings = {1: {tag: 'h2', key: 5}, 3: {tag: 'div', key: 6}};
+    const {source} = loadSource('baozi.js', {
+        request: async () => ({status: 200, body: 'homepage fixture'}),
+        htmlBridge: ({function: action, key, query}) => {
+            if (action === 'parse' || action === 'dispose') return;
+            if (action === 'querySelectorAll' && query === 'div.index-recommend-items') return [1, 2, 3];
+            if (action === 'dom_querySelectorAll') {
+                if (query === 'div.comics-card') return [4];
+                if (query === 'div.tabs > span') return [];
+            }
+            if (action === 'dom_querySelector') {
+                const heading = headings[key];
+                if (heading && (query === '.catalog-title' || query === `${heading.tag}.catalog-title`)) {
+                    return heading.key;
+                }
+                if (key === 1 && query === 'a[href="/classify"], a[href="/list/new"]') return 11;
+                if (key === 4) return {a: 7, h3: 8, 'a > amp-img': 9, small: 10}[query];
+                return null;
+            }
+            if (action === 'getText') return {5: ' 推荐国漫 ', 6: '热门漫画', 8: '示例漫画', 10: '最新一话'}[key];
+            if (action === 'getAttributes') return {7: {href: '/comic/book'}, 9: {src: 'cover.jpg'}, 11: {href: '/classify'}}[key];
+            throw new Error(`Unexpected homepage DOM call: ${action}`);
+        },
+    });
+    const parts = await source.explore[0].load();
+    assert.deepEqual(Array.from(parts, part => part.title), ['推荐国漫', '热门漫画']);
+    assert.equal(parts[0].comics[0].id, 'book');
+    assert.deepEqual(Array.from(parts[0].viewMore.attributes.options), ['cn', 'all']);
+});
+
 test('Baozi category More destinations preserve region filters and use safe defaults', async () => {
     const rt = loadSource('baozi.js', {request: async () => ({status: 200, body: JSON.stringify({items: [], next: null})})});
     assert.equal(rt.source.explore.length, 1);

@@ -5,7 +5,7 @@ class Baozi extends ComicSource {
   // 唯一标识符
   key = "baozi";
 
-  version = "1.1.9";
+  version = "1.1.10";
 
   minAppVersion = "1.0.0";
 
@@ -168,7 +168,8 @@ class Baozi extends ComicSource {
           let parts = document.querySelectorAll("div.index-recommend-items");
           let result = [];
           for (let part of parts) {
-            let title = part.querySelector("div.catalog-title").text.trim();
+            const title = part.querySelector(".catalog-title")?.text.trim();
+            if (!title) continue;
             let comics = part.querySelectorAll("div.comics-card").map((e) => this.parseComic(e));
             if (comics.length > 0) {
               const link = part.querySelector('a[href="/classify"], a[href="/list/new"]');
