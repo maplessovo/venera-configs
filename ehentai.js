@@ -7,7 +7,7 @@ class Ehentai extends ComicSource {
     // unique id of the source
     key = "ehentai"
 
-    version = "1.2.0"
+    version = "1.2.1"
 
     minAppVersion = "1.5.3"
 
@@ -390,47 +390,32 @@ class Ehentai extends ComicSource {
     // explore page list
     explore = [
         {
-            // title of the page.
-            // title is used to identify the page, it should be unique
-            title: "eh latest",
-
-            /// multiPartPage or multiPageComicList or mixed
-            type: "multiPageComicList",
-
-            loadNext: (next) => {
-                return this.getGalleries(next ?? this.baseUrl, false);
-            }
-        },
-        {
-            // title of the page.
-            // title is used to identify the page, it should be unique
-            title: "eh popular",
-
-            /// multiPartPage or multiPageComicList or mixed
-            type: "multiPageComicList",
-
-            loadNext: (next) => {
-                return this.getGalleries(next ?? `${this.baseUrl}/popular`, false);
-            }
-        },
-        {
-            // title of the page.
-            // title is used to identify the page, it should be unique
-            title: "eh watched",
-
-            /// multiPartPage or multiPageComicList or mixed
-            type: "multiPageComicList",
-
-            loadNext: async (next) => {
-                if (!this.isLogged) {
-                    UI.showMessage("Need login first");
-                    return {
-                        comics: [],
-                        next: null
-                    };
+            title: "ehentai",
+            type: "multiPartPage",
+            load: async () => {
+                const tasks = [
+                    this.getGalleries(`${this.baseUrl}/popular`, false).then((r) => ({
+                        title: "Popular",
+                        comics: r.comics,
+                        viewMore: { page: "category", attributes: { category: "Popular", param: "eh_popular" } },
+                    })),
+                    this.getGalleries(this.baseUrl, false).then((r) => ({
+                        title: "Latest",
+                        comics: r.comics,
+                        viewMore: { page: "category", attributes: { category: "Latest", param: "eh_latest" } },
+                    })),
+                ];
+                if (this.isLogged) {
+                    tasks.push(
+                        this.getGalleries(`${this.baseUrl}/watched`, false).then((r) => ({
+                            title: "Watched",
+                            comics: r.comics,
+                            viewMore: { page: "category", attributes: { category: "Watched", param: "eh_watched" } },
+                        }))
+                    );
                 }
-                return this.getGalleries(next ?? `${this.baseUrl}/watched`, false);
-            }
+                return Promise.all(tasks);
+            },
         },
     ]
 
@@ -445,6 +430,17 @@ class Ehentai extends ComicSource {
 
     /// category comic loading related
     categoryComics = {
+        loadNext: async (category, param, options, next) => {
+            if (param === "eh_popular") return this.getGalleries(next ?? `${this.baseUrl}/popular`, false);
+            if (param === "eh_watched") {
+                if (!this.isLogged) {
+                    UI.showMessage("Need login first");
+                    return { comics: [], next: null };
+                }
+                return this.getGalleries(next ?? `${this.baseUrl}/watched`, false);
+            }
+            return this.getGalleries(next ?? this.baseUrl, false);
+        },
         ranking: {
             // For a single option, use `-` to separate the value and text, left for value, right for text
             options: [

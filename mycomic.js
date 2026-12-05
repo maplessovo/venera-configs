@@ -4,23 +4,11 @@ const BASE_URL = "https://mycomic.com/cn";
 const CDN_URL = "https://biccam.com";
 const REFERER = "https://mycomic.com/";
 
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-
 const headers = {
-    "User-Agent": UA,
     "Referer": REFERER,
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
     "Accept-Language": "zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7",
-    "Accept-Encoding": "gzip",
-    "Connection": "keep-alive",
     "Upgrade-Insecure-Requests": "1",
-    "Sec-Fetch-Dest": "document",
-    "Sec-Fetch-Mode": "navigate",
-    "Sec-Fetch-Site": "none",
-    "Sec-Fetch-User": "?1",
-    "Sec-Ch-Ua": '"Chromium";v="131", "Not_A Brand";v="24"',
-    "Sec-Ch-Ua-Mobile": "?0",
-    "Sec-Ch-Ua-Platform": '"Windows"',
 };
 
 /**
@@ -177,7 +165,7 @@ class MyComic extends ComicSource {
 
     key = "mycomic";
 
-    version = "1.1.1";
+    version = "1.2.0";
 
     minAppVersion = "1.4.6";
 
@@ -266,45 +254,33 @@ class MyComic extends ComicSource {
 
     explore = [
         {
-            title: "最新上架",
-            type: "multiPageComicList",
-            load: async (page) => {
-                if (!page) page = 1;
-                const url = buildComicsUrl(page, "-id");
-                const resp = await fetchWithCFCheck(url);
-                if (resp.status !== 200) throw "HTTP " + resp.status;
-                const doc = new HtmlDocument(resp.body);
-                const comics = parseComicList(doc);
-                const maxPage = parseMaxPage(resp.body);
-                return { comics, maxPage };
-            },
-        },
-        {
-            title: "最近更新",
-            type: "multiPageComicList",
-            load: async (page) => {
-                if (!page) page = 1;
-                const url = buildComicsUrl(page, "-update");
-                const resp = await fetchWithCFCheck(url);
-                if (resp.status !== 200) throw "HTTP " + resp.status;
-                const doc = new HtmlDocument(resp.body);
-                const comics = parseComicList(doc);
-                const maxPage = parseMaxPage(resp.body);
-                return { comics, maxPage };
-            },
-        },
-        {
-            title: "最高人气",
-            type: "multiPageComicList",
-            load: async (page) => {
-                if (!page) page = 1;
-                const url = buildComicsUrl(page, "-views");
-                const resp = await fetchWithCFCheck(url);
-                if (resp.status !== 200) throw "HTTP " + resp.status;
-                const doc = new HtmlDocument(resp.body);
-                const comics = parseComicList(doc);
-                const maxPage = parseMaxPage(resp.body);
-                return { comics, maxPage };
+            title: "MYCOMIC",
+            type: "multiPartPage",
+            load: async () => {
+                const sections = [
+                    { title: "最近更新", sort: "-update" },
+                    { title: "最新上架", sort: "-id" },
+                    { title: "最高人气", sort: "-views" },
+                ];
+                const parts = await Promise.all(
+                    sections.map(async (sec) => {
+                        const resp = await fetchWithCFCheck(buildComicsUrl(1, sec.sort));
+                        if (resp.status !== 200) throw "HTTP " + resp.status;
+                        const doc = new HtmlDocument(resp.body);
+                        return {
+                            title: sec.title,
+                            comics: parseComicList(doc),
+                            viewMore: {
+                                page: "category",
+                                attributes: {
+                                    category: sec.title,
+                                    param: "sort:" + sec.sort,
+                                },
+                            },
+                        };
+                    })
+                );
+                return parts;
             },
         },
     ];
@@ -403,13 +379,17 @@ class MyComic extends ComicSource {
             if (param) {
                 const parts = param.split(":");
                 if (parts.length >= 2) {
-                    filterType = parts[0];
-                    filterValue = parts.slice(1).join(":");
+                    if (parts[0] === "sort") {
+                        sort = parts.slice(1).join(":");
+                    } else {
+                        filterType = parts[0];
+                        filterValue = parts.slice(1).join(":");
+                    }
                 }
             }
 
-            // Get sort option
-            if (options && options.length > 0 && options[0]) {
+            // Get sort option (only override when not explicitly locked by sort: param on first load)
+            if (options && options.length > 0 && options[0] && !(param && param.startsWith("sort:") && options[0] === "-id")) {
                 sort = options[0];
             }
 
@@ -653,12 +633,8 @@ class MyComic extends ComicSource {
                 url: url,
                 headers: {
                     "Referer": REFERER,
-                    "User-Agent": UA,
                     "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
                     "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
-                    "Sec-Fetch-Dest": "image",
-                    "Sec-Fetch-Mode": "no-cors",
-                    "Sec-Fetch-Site": "cross-site",
                 },
             };
         },
@@ -668,12 +644,8 @@ class MyComic extends ComicSource {
                 url: url,
                 headers: {
                     "Referer": REFERER,
-                    "User-Agent": UA,
                     "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
                     "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
-                    "Sec-Fetch-Dest": "image",
-                    "Sec-Fetch-Mode": "no-cors",
-                    "Sec-Fetch-Site": "cross-site",
                 },
             };
         },

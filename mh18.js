@@ -8,7 +8,7 @@ class MH18 extends ComicSource {
   // unique id of the source
   key = "mh18"
 
-  version = "1.0.1"
+  version = "1.0.2"
 
   minAppVersion = "1.4.0"
 
@@ -31,8 +31,10 @@ class MH18 extends ComicSource {
 
   get headers() {
     return {
-      // Do not override the app's configured User-Agent with a fixed Firefox version.
-      "Referer": `${this.baseUrl}/`
+      // Do not override the app's configured User-Agent so cf_clearance stays valid.
+      "Referer": `${this.baseUrl}/`,
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+      "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"
     };
   }
 

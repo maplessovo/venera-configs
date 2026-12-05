@@ -3,7 +3,7 @@ class Picacg extends ComicSource {
 
     key = "picacg"
 
-    version = "1.0.6"
+    version = "1.0.7"
 
     minAppVersion = "1.0.0"
 
@@ -103,160 +103,71 @@ class Picacg extends ComicSource {
         })
     }
 
+    async _fetchPicacgList(path, listKey = 'comics') {
+        let res = await Network.get(
+            `${this.loadSetting('base_url')}/${path}`,
+            this.buildHeaders('GET', path, this.loadData('token'))
+        )
+        if (res.status === 401) {
+            await this.account.reLogin()
+            res = await Network.get(
+                `${this.loadSetting('base_url')}/${path}`,
+                this.buildHeaders('GET', path, this.loadData('token'))
+            )
+        }
+        if (res.status !== 200) {
+            throw 'Invalid status code: ' + res.status
+        }
+        let data = JSON.parse(res.body)
+        let raw = listKey === 'docs' ? data.data.comics.docs : data.data.comics
+        return {
+            comics: (raw || []).map(c => this.parseComic(c)),
+            maxPage: listKey === 'docs' ? (data.data.comics.pages || 1) : 1
+        }
+    }
+
     explore = [
         {
-            title: "Picacg Random",
-            type: "multiPageComicList",
-            load: async (page) => {
+            title: "Picacg",
+            type: "multiPartPage",
+            load: async () => {
                 if (!this.isLogged) {
                     throw 'Not logged in'
                 }
-                let res = await Network.get(
-                    `${this.loadSetting('base_url')}/comics/random`,
-                    this.buildHeaders('GET', 'comics/random', this.loadData('token'))
-                )
-                if(res.status === 401) {
-                    await this.account.reLogin()
-                    res = await Network.get(
-                        `${this.loadSetting('base_url')}/comics/random`,
-                        this.buildHeaders('GET', 'comics/random', this.loadData('token'))
-                    )
-                }
-                if (res.status !== 200) {
-                    throw 'Invalid status code: ' + res.status
-                }
-                let data = JSON.parse(res.body)
-                let comics = []
-                data.data.comics.forEach(c => {
-                    comics.push(this.parseComic(c))
-                })
-                return {
-                    comics: comics
-                }
-            }
-        },
-        {
-            title: "Picacg Latest",
-            type: "multiPageComicList",
-            load: async (page) => {
-                if (!this.isLogged) {
-                    throw 'Not logged in'
-                }
-                let res = await Network.get(
-                    `${this.loadSetting('base_url')}/comics?page=${page}&s=dd`,
-                    this.buildHeaders('GET', `comics?page=${page}&s=dd`, this.loadData('token'))
-                )
-                if(res.status === 401) {
-                    await this.account.reLogin()
-                    res = await Network.get(
-                        `${this.loadSetting('base_url')}/comics?page=${page}&s=dd`,
-                        this.buildHeaders('GET', `comics?page=${page}&s=dd`, this.loadData('token'))
-                    )
-                }
-                if (res.status !== 200) {
-                    throw 'Invalid status code: ' + res.status
-                }
-                let data = JSON.parse(res.body)
-                let comics = []
-                data.data.comics.docs.forEach(c => {
-                    comics.push(this.parseComic(c))
-                })
-                return {
-                    comics: comics
-                }
-            }
-        },
-        {
-            title: "Picacg H24",
-            type: "multiPageComicList",
-            load: async (page) => {
-                if (!this.isLogged) {
-                    throw 'Not logged in'
-                }
-                let res = await Network.get(
-                    `${this.loadSetting('base_url')}/comics/leaderboard?tt=H24&ct=VC`,
-                    this.buildHeaders('GET', 'comics/leaderboard?tt=H24&ct=VC', this.loadData('token'))
-                )
-                if (res.status === 401) {
-                    await this.account.reLogin()
-                    res = await Network.get(
-                        `${this.loadSetting('base_url')}/comics/leaderboard?tt=H24&ct=VC`,
-                        this.buildHeaders('GET', 'comics/leaderboard?tt=H24&ct=VC', this.loadData('token'))
-                    )
-                }
-                if (res.status !== 200) {
-                    throw 'Invalid status code: ' + res.status
-                }
-                let data = JSON.parse(res.body)
-                let comics = []
-                data.data.comics.forEach(c => {
-                    comics.push(this.parseComic(c))
-                })
-                return {
-                    comics: comics
-                }
-            }
-        },
-        {
-            title: "Picacg D7",
-            type: "multiPageComicList",
-            load: async (page) => {
-                if (!this.isLogged) {
-                    throw 'Not logged in'
-                }
-                let res = await Network.get(
-                    `${this.loadSetting('base_url')}/comics/leaderboard?tt=D7&ct=VC`,
-                    this.buildHeaders('GET', 'comics/leaderboard?tt=D7&ct=VC', this.loadData('token'))
-                )
-                if (res.status === 401) {
-                    await this.account.reLogin()
-                    res = await Network.get(
-                        `${this.loadSetting('base_url')}/comics/leaderboard?tt=D7&ct=VC`,
-                        this.buildHeaders('GET', 'comics/leaderboard?tt=D7&ct=VC', this.loadData('token'))
-                    )
-                }
-                if (res.status !== 200) {
-                    throw 'Invalid status code: ' + res.status
-                }
-                let data = JSON.parse(res.body)
-                let comics = []
-                data.data.comics.forEach(c => {
-                    comics.push(this.parseComic(c))
-                })
-                return {
-                    comics: comics
-                }
-            }
-        },
-        {
-            title: "Picacg D30",
-            type: "multiPageComicList",
-            load: async (page) => {
-                if (!this.isLogged) {
-                    throw 'Not logged in'
-                }
-                let res = await Network.get(
-                    `${this.loadSetting('base_url')}/comics/leaderboard?tt=D30&ct=VC`,
-                    this.buildHeaders('GET', 'comics/leaderboard?tt=D30&ct=VC', this.loadData('token'))
-                )
-                if (res.status === 401) {
-                    await this.account.reLogin()
-                    res = await Network.get(
-                        `${this.loadSetting('base_url')}/comics/leaderboard?tt=D30&ct=VC`,
-                        this.buildHeaders('GET', 'comics/leaderboard?tt=D30&ct=VC', this.loadData('token'))
-                    )
-                }
-                if (res.status !== 200) {
-                    throw 'Invalid status code: ' + res.status
-                }
-                let data = JSON.parse(res.body)
-                let comics = []
-                data.data.comics.forEach(c => {
-                    comics.push(this.parseComic(c))
-                })
-                return {
-                    comics: comics
-                }
+                const [randomRes, latestRes, h24Res, d7Res, d30Res] = await Promise.all([
+                    this._fetchPicacgList('comics/random', 'comics'),
+                    this._fetchPicacgList('comics?page=1&s=dd', 'docs'),
+                    this._fetchPicacgList('comics/leaderboard?tt=H24&ct=VC', 'comics'),
+                    this._fetchPicacgList('comics/leaderboard?tt=D7&ct=VC', 'comics'),
+                    this._fetchPicacgList('comics/leaderboard?tt=D30&ct=VC', 'comics'),
+                ])
+                return [
+                    {
+                        title: "随机推荐",
+                        comics: randomRes.comics,
+                        viewMore: { page: "category", attributes: { category: "随机推荐", param: "explore:random" } }
+                    },
+                    {
+                        title: "最新更新",
+                        comics: latestRes.comics,
+                        viewMore: { page: "category", attributes: { category: "最新更新", param: "explore:latest" } }
+                    },
+                    {
+                        title: "24小时热门",
+                        comics: h24Res.comics,
+                        viewMore: { page: "category", attributes: { category: "24小时热门", param: "explore:H24" } }
+                    },
+                    {
+                        title: "7天热门",
+                        comics: d7Res.comics,
+                        viewMore: { page: "category", attributes: { category: "7天热门", param: "explore:D7" } }
+                    },
+                    {
+                        title: "30天热门",
+                        comics: d30Res.comics,
+                        viewMore: { page: "category", attributes: { category: "30天热门", param: "explore:D30" } }
+                    }
+                ]
             }
         }
     ]
@@ -321,6 +232,11 @@ class Picacg extends ComicSource {
     /// 分类漫画页面, 即点击分类标签后进入的页面
     categoryComics = {
         load: async (category, param, options, page) => {
+            if (param === 'explore:random') return this._fetchPicacgList('comics/random', 'comics')
+            if (param === 'explore:latest') return this._fetchPicacgList(`comics?page=${page}&s=${options[0] || 'dd'}`, 'docs')
+            if (param === 'explore:H24') return this._fetchPicacgList('comics/leaderboard?tt=H24&ct=VC', 'comics')
+            if (param === 'explore:D7') return this._fetchPicacgList('comics/leaderboard?tt=D7&ct=VC', 'comics')
+            if (param === 'explore:D30') return this._fetchPicacgList('comics/leaderboard?tt=D30&ct=VC', 'comics')
             let type = param ?? 'c'
             let res = await Network.get(
                 `${this.loadSetting('base_url')}/comics?page=${page}&${type}=${encodeURIComponent(category)}&s=${options[0]}`,

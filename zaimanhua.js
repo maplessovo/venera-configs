@@ -2,7 +2,7 @@ class Zaimanhua extends ComicSource {
   // 基础信息
   name = "再漫画";
   key = "zaimanhua";
-  version = "1.0.2";
+  version = "1.0.3";
   minAppVersion = "1.0.0";
   url =
     "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/zaimanhua.js";
@@ -111,7 +111,7 @@ class Zaimanhua extends ComicSource {
   //探索页面
   explore = [
     {
-      title: "再漫画 更新",
+      title: "再漫画",
       type: "multiPageComicList",
       load: async (page) => {
         const res = await Network.get(

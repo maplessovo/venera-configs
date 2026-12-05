@@ -27,13 +27,13 @@
         "name": "Picacg",
         "fileName": "picacg.js",
         "key": "picacg",
-        "version": "1.0.6"
+        "version": "1.0.7"
     },
     {
         "name": "nhentai",
         "fileName": "nhentai.js",
         "key": "nhentai",
-        "version": "1.1.0"
+        "version": "1.1.1"
     },
     {
         "name": "紳士漫畫",
@@ -46,7 +46,7 @@
         "name": "ehentai",
         "fileName": "ehentai.js",
         "key": "ehentai",
-        "version": "1.2.0"
+        "version": "1.2.1"
     },
     {
         "name": "zero搬运网",
@@ -67,12 +67,6 @@
         "key": "manga_dex",
         "version": "1.2.0",
         "description": "Forum login and comments are supported."
-    },
-    {
-        "name": "爱看漫",
-        "fileName": "ikmmh.js",
-        "key": "ikmmh",
-        "version": "1.0.6"
     },
     {
         "name": "少年ジャンプ＋",
@@ -96,13 +90,13 @@
         "name": "优酷漫画",
         "fileName": "ykmh.js",
         "key": "ykmh",
-        "version": "1.0.1"
+        "version": "1.0.2"
     },
     {
         "name": "再漫画",
         "fileName": "zaimanhua.js",
         "key": "zaimanhua",
-        "version": "1.0.2"
+        "version": "1.0.3"
     },
     {
         "name": "漫画柜",
@@ -129,12 +123,6 @@
         "version": "1.0.0"
     },
     {
-        "name": "カドコミ",
-        "fileName": "comic_walker.js",
-        "key": "comic_walker",
-        "version": "1.0.2"
-    },
-    {
         "name": "漫画1234",
         "fileName": "mh1234.js",
         "key": "mh1234",
@@ -156,7 +144,7 @@
         "name": "18漫画",
         "fileName": "mh18.js",
         "key": "mh18",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "description": "遇到 Cloudflare 验证时请在漫画源设置中点击登录"
     },
     {
@@ -178,12 +166,6 @@
         "version": "1.0.0"
     },
     {
-        "name": "jcomic.net",
-        "fileName": "jcomic.js",
-        "key": "jcomic",
-        "version": "1.0.0"
-    },
-    {
         "name": "热辣漫画",
         "fileName": "hot_manga.js",
         "key": "hot_manga",
@@ -196,18 +178,11 @@
         "version": "1.0.0"
     },
     {
-        "name": "嗨皮漫画",
-        "fileName": "happy.js",
-        "key": "happy",
-        "version": "1.0.0",
-        "description": "中国大陆及日韩IP无法访问，遇到403可以尝试切换其他地区网络"
-    },
-    {
         "name": "MYCOMIC",
         "fileName": "mycomic.js",
         "key": "mycomic",
-        "version": "1.1.1",
-        "description": "mycomic.com漫画源, 遇到Cloudflare验证请在源设置中登录"
+        "version": "1.2.0",
+        "description": "mycomic.com漫画源，单发现页聚合最近更新/最新上架/最高人气，已优化Cloudflare验证复用"
     },
     {
         "name": "CosplayTele",

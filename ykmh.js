@@ -2,7 +2,7 @@
 class YKMHSource extends ComicSource {
     name = "优酷漫画"
     key = "ykmh"
-    version = "1.0.1"
+    version = "1.0.2"
     minAppVersion = "1.4.0"
     url = "https://cdn.jsdelivr.net/gh/maplessovo/venera-configs@main/ykmh.js"
 
@@ -10,10 +10,21 @@ class YKMHSource extends ComicSource {
         return "https://www.ykmh.net";
     }
 
+    account = {
+        loginWithWebview: {
+            url: "https://www.ykmh.net/",
+            checkStatus: (url, title) => {
+                if (!url || !title) return false;
+                if (/just a moment|cloudflare|challenge/i.test(title)) return false;
+                return url.includes("ykmh.net");
+            },
+        },
+        logout: () => Network.deleteCookies("https://www.ykmh.net"),
+    }
+
     async _loadImageHost() {
         if (this._imageHost) return this._imageHost;
         const res = await Network.get("https://m.ykmh.net/js/config.js", {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36',
             'Referer': 'https://m.ykmh.net/',
         });
         if (res.status !== 200) throw `图片服务器配置加载失败：HTTP ${res.status}`;
