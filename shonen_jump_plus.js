@@ -1,7 +1,7 @@
 class ShonenJumpPlus extends ComicSource {
   name = "少年ジャンプ＋";
   key = "shonen_jump_plus";
-  version = "1.2.0";
+  version = "1.2.1";
   minAppVersion = "1.2.1";
   url =
     "https://cdn.jsdelivr.net/gh/maplessovo/venera-configs@main/shonen_jump_plus.js";
@@ -101,12 +101,16 @@ class ShonenJumpPlus extends ComicSource {
       offset += items.length;
     }
     if (!chapters.has(`web:${episodeId}`)) chapters.set(`web:${episodeId}`, product.title || "当前章节");
+    const authorName = product.author?.name ? String(product.author.name).trim() : "";
+    const tags = authorName ? { "作者": [authorName] } : {};
     return new ComicDetails({
       title: product.series.title || product.title || "少年ジャンプ＋",
+      subtitle: authorName,
       cover: this.replaceCoverUrl(product.series.thumbnailUri),
-      chapters: new Map([...chapters].reverse()),
+      tags,
+      chapters: Object.fromEntries([...chapters].reverse()),
       url: `https://shonenjumpplus.com/episode/${episodeId}`,
-      description: "官方公开网页阅读。未公开或需要购买的章节不会自动购买；可在漫画源设置中选择原应用接口。",
+      description: product.series.description || "官方公开网页阅读。未公开或需要购买的章节不会自动购买；可在漫画源设置中选择原应用接口。",
     });
   }
 
