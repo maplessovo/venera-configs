@@ -6,12 +6,12 @@ class Komiic extends ComicSource {
     // 唯一标识符
     key = "Komiic"
 
-    version = "1.0.3"
+    version = "1.0.4"
 
     minAppVersion = "1.0.0"
 
     // 更新链接
-    url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/komiic.js"
+    url = "https://cdn.jsdelivr.net/gh/maplessovo/venera-configs@main/komiic.js"
 
     get headers() {
         let token = this.loadData('token')

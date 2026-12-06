@@ -4,11 +4,11 @@ class Komga extends ComicSource {
 
 	key = "komga"
 
-	version = "1.0.0"
+	version = "1.0.1"
 
 	minAppVersion = "1.4.0"
 
-	url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/komga.js"
+	url = "https://cdn.jsdelivr.net/gh/maplessovo/venera-configs@main/komga.js"
 
 	settings = {
 		base_url: {

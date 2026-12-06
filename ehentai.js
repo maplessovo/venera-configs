@@ -7,12 +7,12 @@ class Ehentai extends ComicSource {
     // unique id of the source
     key = "ehentai"
 
-    version = "1.2.1"
+    version = "1.2.2"
 
     minAppVersion = "1.5.3"
 
     // update url
-    url = "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/ehentai.js"
+    url = "https://cdn.jsdelivr.net/gh/maplessovo/venera-configs@main/ehentai.js"
 
     /**
      * cached api key
@@ -428,18 +428,37 @@ class Ehentai extends ComicSource {
         enableRankingPage: true,
     }
 
+    _ehNextCursor = {}
+
     /// category comic loading related
     categoryComics = {
-        loadNext: async (category, param, options, next) => {
-            if (param === "eh_popular") return this.getGalleries(next ?? `${this.baseUrl}/popular`, false);
-            if (param === "eh_watched") {
-                if (!this.isLogged) {
-                    UI.showMessage("Need login first");
-                    return { comics: [], next: null };
+        load: async (category, param, options, page) => {
+            const key = param || "eh_latest";
+            let targetUrl;
+            if (page <= 1) {
+                if (key === "eh_popular") {
+                    targetUrl = `${this.baseUrl}/popular`;
+                } else if (key === "eh_watched") {
+                    if (!this.isLogged) {
+                        UI.showMessage("Need login first");
+                        return { comics: [], maxPage: 1 };
+                    }
+                    targetUrl = `${this.baseUrl}/watched`;
+                } else {
+                    targetUrl = this.baseUrl;
                 }
-                return this.getGalleries(next ?? `${this.baseUrl}/watched`, false);
+            } else {
+                targetUrl = this._ehNextCursor[key];
+                if (!targetUrl) {
+                    return { comics: [], maxPage: page - 1 };
+                }
             }
-            return this.getGalleries(next ?? this.baseUrl, false);
+            const res = await this.getGalleries(targetUrl, false);
+            this._ehNextCursor[key] = res.next || null;
+            return {
+                comics: res.comics,
+                maxPage: res.next ? 999 : page,
+            };
         },
         ranking: {
             // For a single option, use `-` to separate the value and text, left for value, right for text

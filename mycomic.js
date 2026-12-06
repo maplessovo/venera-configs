@@ -165,7 +165,7 @@ class MyComic extends ComicSource {
 
     key = "mycomic";
 
-    version = "1.2.0";
+    version = "1.2.1";
 
     minAppVersion = "1.4.6";
 
@@ -262,24 +262,36 @@ class MyComic extends ComicSource {
                     { title: "最新上架", sort: "-id" },
                     { title: "最高人气", sort: "-views" },
                 ];
-                const parts = await Promise.all(
-                    sections.map(async (sec) => {
-                        const resp = await fetchWithCFCheck(buildComicsUrl(1, sec.sort));
-                        if (resp.status !== 200) throw "HTTP " + resp.status;
-                        const doc = new HtmlDocument(resp.body);
-                        return {
-                            title: sec.title,
-                            comics: parseComicList(doc),
-                            viewMore: {
-                                page: "category",
-                                attributes: {
-                                    category: sec.title,
-                                    param: "sort:" + sec.sort,
-                                },
+                const parts = [];
+                let lastError = null;
+                for (const sec of sections) {
+                    let resp = null;
+                    for (let attempt = 0; attempt < 2; attempt++) {
+                        try {
+                            resp = await fetchWithCFCheck(buildComicsUrl(1, sec.sort));
+                            if (resp.status === 200) break;
+                        } catch (e) {
+                            lastError = e;
+                            resp = null;
+                        }
+                    }
+                    if (!resp || resp.status !== 200) continue;
+                    const doc = new HtmlDocument(resp.body);
+                    parts.push({
+                        title: sec.title,
+                        comics: parseComicList(doc),
+                        viewMore: {
+                            page: "category",
+                            attributes: {
+                                category: sec.title,
+                                param: "sort:" + sec.sort,
                             },
-                        };
-                    })
-                );
+                        },
+                    });
+                }
+                if (parts.length === 0) {
+                    throw lastError || "加载失败，请重试";
+                }
                 return parts;
             },
         },

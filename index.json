@@ -15,7 +15,7 @@
         "name": "Komiic",
         "fileName": "komiic.js",
         "key": "Komiic",
-        "version": "1.0.3"
+        "version": "1.0.4"
     },
     {
         "name": "包子漫画",
@@ -27,13 +27,13 @@
         "name": "Picacg",
         "fileName": "picacg.js",
         "key": "picacg",
-        "version": "1.0.7"
+        "version": "1.0.8"
     },
     {
         "name": "nhentai",
         "fileName": "nhentai.js",
         "key": "nhentai",
-        "version": "1.1.1"
+        "version": "1.1.2"
     },
     {
         "name": "紳士漫畫",
@@ -46,7 +46,7 @@
         "name": "ehentai",
         "fileName": "ehentai.js",
         "key": "ehentai",
-        "version": "1.2.1"
+        "version": "1.2.2"
     },
     {
         "name": "zero搬运网",
@@ -65,7 +65,7 @@
         "name": "MangaDex",
         "fileName": "manga_dex.js",
         "key": "manga_dex",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "description": "Forum login and comments are supported."
     },
     {
@@ -78,13 +78,13 @@
         "name": "hitomi.la",
         "fileName": "hitomi.js",
         "key": "hitomi",
-        "version": "1.1.2"
+        "version": "1.1.3"
     },
     {
         "name": "comick",
         "fileName": "comick.js",
         "key": "comick",
-        "version": "1.2.0"
+        "version": "1.2.1"
     },
     {
         "name": "优酷漫画",
@@ -96,13 +96,13 @@
         "name": "再漫画",
         "fileName": "zaimanhua.js",
         "key": "zaimanhua",
-        "version": "1.0.3"
+        "version": "1.0.4"
     },
     {
         "name": "漫画柜",
         "fileName": "manhuagui.js",
         "key": "ManHuaGui",
-        "version": "1.2.1"
+        "version": "1.2.2"
     },
     {
         "name": "漫蛙吧",
@@ -114,13 +114,13 @@
         "name": "Lanraragi",
         "fileName": "lanraragi.js",
         "key": "lanraragi",
-        "version": "1.2.0"
+        "version": "1.2.1"
     },
     {
         "name": "Komga",
         "fileName": "komga.js",
         "key": "komga",
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     {
         "name": "漫画1234",
@@ -132,7 +132,7 @@
         "name": "CCC追漫台",
         "fileName": "ccc.js",
         "key": "ccc",
-        "version": "1.0.1"
+        "version": "1.0.2"
     },
     {
         "name": "GoDa漫画",
@@ -151,37 +151,37 @@
         "name": "漫小肆",
         "fileName": "mxs.js",
         "key": "mxs",
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     {
         "name": "漫画人",
         "fileName": "manhuaren.js",
         "key": "manhuaren",
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     {
         "name": "H-Comic",
         "fileName": "hcomic.js",
         "key": "hcomic",
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     {
         "name": "热辣漫画",
         "fileName": "hot_manga.js",
         "key": "hot_manga",
-        "version": "1.0.0"
-	},
+        "version": "1.0.1"
+    },
     {
         "name": "Kavita",
         "fileName": "kavita.js",
         "key": "kavita",
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     {
         "name": "MYCOMIC",
         "fileName": "mycomic.js",
         "key": "mycomic",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "description": "mycomic.com漫画源，单发现页聚合最近更新/最新上架/最高人气，已优化Cloudflare验证复用"
     },
     {
